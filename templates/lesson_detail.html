@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ lesson.title }} | DevSpace</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/lesson_detail.css">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>DevSpace</h2>
+
+    <nav class="navigation">
+        <a href="/">Главная</a>
+        <a href="/#courses">Курсы</a>
+        <a href="/#projects">Проекты</a>
+        <a href="/#articles">Статьи</a>
+        <a href="/profile">Профиль</a>
+    </nav>
+</div>
+
+<div class="main">
+    <div class="lesson-content">
+
+        <a href="/courses/page/{{ lesson.course_id }}" class="back-link">
+            ← Назад к курсу
+        </a>
+
+        <h1 class="lesson-title">
+            {{ lesson.title }}
+        </h1>
+
+        <div class="lesson-text">
+            {{ lesson.content }}
+        </div>
+
+        {% if lesson.image_url %}
+            <img
+                src="{{ lesson.image_url }}"
+                alt="Изображение к уроку"
+                class="lesson-image"
+            >
+        {% endif %}
+
+        {% if lesson.video_url %}
+            <video controls class="lesson-video">
+                <source src="{{ lesson.video_url }}" type="video/mp4">
+                Ваш браузер не поддерживает воспроизведение видео.
+            </video>
+        {% endif %}
+
+        <hr class="section-divider">
+
+        <h2 class="tests-title">Тесты по уроку</h2>
+
+        {% if tests_data %}
+
+            {% for item in tests_data %}
+
+                <div class="test-card">
+
+                    <h3>{{ item.test.title }}</h3>
+
+                    {% if item.test.description %}
+                        <p class="test-description">
+                            {{ item.test.description }}
+                        </p>
+                    {% endif %}
+
+                    {% if item.questions %}
+
+                        <form
+                            action="/tests/{{ item.test.id }}/submit-form"
+                            method="post"
+                        >
+
+                            {% for question in item.questions %}
+
+                                <div class="question">
+
+                                    <h4>
+                                        {{ loop.index }}. {{ question.question }}
+                                    </h4>
+
+                                    {% for option in question.options %}
+
+                                        <label class="answer-option">
+                                            <input
+                                                type="radio"
+                                                name="question_{{ question.id }}"
+                                                value="{{ loop.index0 }}"
+                                                required
+                                            >
+
+                                            {{ option }}
+                                        </label>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endfor %}
+
+                            <button type="submit" class="submit-button">
+                                Проверить ответы
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <p class="empty-message">
+                            В этом тесте пока нет вопросов.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty-message">
+                Для этого урока пока нет тестов.
+            </p>
+
+        {% endif %}
+
+    </div>
+</div>
+
+</body>
+</html>
