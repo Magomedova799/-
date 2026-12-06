@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -10,31 +11,34 @@
 
     <style>
         .detail-content {
+            width: 100%;
             max-width: 950px;
             margin: 0 auto;
             padding: 30px;
+            box-sizing: border-box;
         }
 
         .back-link {
             display: inline-block;
-            color: #a78bfa;
+            color: #888;
             text-decoration: none;
             margin-bottom: 25px;
+            transition: color 0.2s;
         }
 
         .back-link:hover {
-            color: white;
+            color: #3b82f6;
         }
 
         .project-card {
-            background: #1b1b1b;
+            background: #050505;
             border: 1px solid #303030;
-            border-radius: 16px;
+            border-radius: 14px;
             padding: 35px;
         }
 
         .project-label {
-            color: #a78bfa;
+            color: #3b82f6;
             font-size: 12px;
             font-weight: 700;
             letter-spacing: 1.5px;
@@ -43,10 +47,11 @@
         }
 
         .project-title {
-            color: white;
+            color: #fff;
             font-size: 34px;
             line-height: 1.3;
             margin: 0 0 20px;
+            overflow-wrap: anywhere;
         }
 
         .project-meta {
@@ -61,7 +66,7 @@
             width: 100%;
             max-height: 420px;
             object-fit: cover;
-            border-radius: 12px;
+            border-radius: 10px;
             margin-top: 25px;
         }
 
@@ -70,7 +75,7 @@
         }
 
         .project-section h2 {
-            color: white;
+            color: #fff;
             font-size: 20px;
             margin-bottom: 14px;
         }
@@ -91,9 +96,9 @@
 
         .technology-tag {
             display: inline-block;
-            background: #29213f;
-            color: #b9a5ff;
-            border: 1px solid #45356b;
+            background: #101c30;
+            color: #60a5fa;
+            border: 1px solid #254b7d;
             border-radius: 8px;
             padding: 8px 13px;
             font-size: 13px;
@@ -109,8 +114,8 @@
         .project-link {
             display: inline-block;
             padding: 12px 18px;
-            background: #29213f;
-            color: #b9a5ff;
+            background: #3b82f6;
+            color: white;
             border-radius: 8px;
             text-decoration: none;
             font-weight: 600;
@@ -119,8 +124,122 @@
         }
 
         .project-link:hover {
-            background: #7c5cff;
+            background: #2563eb;
+        }
+
+        /* Обсуждение */
+
+        .social-section {
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 1px solid #303030;
+        }
+
+        .social-section h2 {
+            color: #fff;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .social-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .social-actions span {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .social-button {
+            display: inline-block;
+            padding: 10px 16px;
+            background: #3b82f6;
             color: white;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .social-button:hover {
+            background: #2563eb;
+        }
+
+        .comments-box {
+            margin-top: 25px;
+        }
+
+        .comments-box h3 {
+            color: #fff;
+            margin-bottom: 18px;
+        }
+
+        .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 13px;
+            background: #111;
+            color: #e5e5e5;
+            border: 1px solid #303030;
+            border-radius: 8px;
+            resize: vertical;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        .comment-form textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .comment-form button {
+            align-self: flex-start;
+        }
+
+        .comment-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: #0a0a0a;
+            border: 1px solid #303030;
+            border-radius: 10px;
+        }
+
+        .comment-author {
+            color: #3b82f6;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .comment-text {
+            color: #ccc;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .social-hint {
+            color: #888;
+        }
+
+        .comments-box > p a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .comments-box > p a:hover {
+            text-decoration: underline;
         }
 
         @media (max-width: 700px) {
@@ -142,7 +261,7 @@
 <body>
 
     <div class="sidebar">
-        <h2>DevSpace</h2>
+        <a href="/" class="logo">DevSpace</a>
 
         <nav class="navigation">
             <a href="/">Главная</a>
@@ -153,7 +272,8 @@
         </nav>
     </div>
 
-    <div class="main">
+    <main class="main">
+
         <div class="detail-content">
 
             <a href="/#projects" class="back-link">
@@ -171,13 +291,20 @@
                 </h1>
 
                 <div class="project-meta">
-                    Автор:
-                    {{ author.username if author else "Неизвестен" }}
+    Автор:
 
-                    {% if project.created_at %}
-                        · {{ project.created_at.strftime("%d.%m.%Y") }}
-                    {% endif %}
-                </div>
+    {% if author %}
+        <a href="/users/{{ author.id }}" class="author-link">
+            {{ author.username }}
+        </a>
+    {% else %}
+        Неизвестен
+    {% endif %}
+
+    {% if project.created_at %}
+        · {{ project.created_at.strftime("%d.%m.%Y") }}
+    {% endif %}
+</div>
 
                 {% if project.image_url %}
                     <img
@@ -188,24 +315,31 @@
                 {% endif %}
 
                 <section class="project-section">
+
                     <h2>О проекте</h2>
 
                     <div class="project-description">{{ project.description }}</div>
+
                 </section>
 
                 <section class="project-section">
+
                     <h2>Технологии</h2>
 
                     <div class="technologies">
+
                         {% for technology in project.technologies.split(',') %}
                             <span class="technology-tag">
                                 {{ technology.strip() }}
                             </span>
                         {% endfor %}
+
                     </div>
+
                 </section>
 
                 {% if project.github_url or project.demo_url %}
+
                     <div class="project-links">
 
                         {% if project.github_url %}
@@ -231,70 +365,113 @@
                         {% endif %}
 
                     </div>
+
                 {% endif %}
 
+                <!-- Обсуждение проекта -->
+
                 <section class="social-section">
-    <h2>Обсуждение проекта</h2>
 
-    <div class="social-actions">
-        {% if current_user %}
-            <form method="post"
-                  action="/projects/project/{{ project.id }}/like">
-                <button type="submit" class="social-button">
-                    {% if is_liked %}
-                        ♥ Убрать лайк
-                    {% else %}
-                        ♡ Нравится
-                    {% endif %}
-                </button>
-            </form>
-        {% else %}
-            <a href="/login" class="social-button">
-                Войти, чтобы поставить лайк
-            </a>
-        {% endif %}
+                    <h2>Обсуждение проекта</h2>
 
-        <span>Лайков: {{ likes_count }}</span>
-    </div>
+                    <div class="social-actions">
 
-    <div class="comments-box">
-        <h3>Комментарии</h3>
+                        {% if current_user %}
 
-        {% if current_user %}
-            <form method="post"
-                  action="/projects/project/{{ project.id }}/comment"
-                  class="comment-form">
+                            <form
+                                method="post"
+                                action="/projects/project/{{ project.id }}/like"
+                            >
+                                <button type="submit" class="social-button">
+                                    {% if is_liked %}
+                                        ♥ Убрать лайк
+                                    {% else %}
+                                        ♡ Нравится
+                                    {% endif %}
+                                </button>
+                            </form>
 
-                <textarea name="content"
-                          placeholder="Напиши комментарий..."
-                          maxlength="2000"
-                          required></textarea>
+                        {% else %}
 
-                <button type="submit" class="social-button">
-                    Отправить комментарий
-                </button>
-            </form>
-        {% else %}
-            <p><a href="/login">Войди в аккаунт</a>, чтобы комментировать.</p>
-        {% endif %}
+                            <a href="/login" class="social-button">
+                                Войти, чтобы поставить лайк
+                            </a>
 
-        {% if comments %}
-            {% for comment, username in comments %}
-                <div class="comment-item">
-                    <div class="comment-author">{{ username }}</div>
-                    <div class="comment-text">{{ comment.content }}</div>
-                </div>
-            {% endfor %}
-        {% else %}
-            <p class="social-hint">Комментариев пока нет.</p>
-        {% endif %}
-    </div>
-</section>
+                        {% endif %}
+
+                        <span>Лайков: {{ likes_count }}</span>
+
+                    </div>
+
+                    <div class="comments-box">
+
+                        <h3>Комментарии</h3>
+
+                        {% if current_user %}
+
+                            <form
+                                method="post"
+                                action="/projects/project/{{ project.id }}/comment"
+                                class="comment-form"
+                            >
+
+                                <textarea
+                                    name="content"
+                                    placeholder="Напиши комментарий..."
+                                    maxlength="2000"
+                                    required
+                                ></textarea>
+
+                                <button type="submit" class="social-button">
+                                    Отправить комментарий
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <p>
+                                <a href="/login">Войди в аккаунт</a>,
+                                чтобы комментировать.
+                            </p>
+
+                        {% endif %}
+
+                        {% if comments %}
+
+                            {% for comment, username in comments %}
+
+                                <div class="comment-item">
+
+                                    <div class="comment-author">
+                                        {{ username }}
+                                    </div>
+
+                                    <div class="comment-text">
+                                        {{ comment.content }}
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="social-hint">
+                                Комментариев пока нет.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
 
             </article>
 
         </div>
-    </div>
+
+    </main>
 
 </body>
 </html>

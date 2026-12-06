@@ -12,3 +12,4 @@ from app.models.lesson_test import LessonTest
 from app.models.test_question import TestQuestion
 from app.models.test_attempt import TestAttempt
 from app.models.assignment import Assignment
+from app.models.purchase import Purchase

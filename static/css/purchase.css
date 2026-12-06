@@ -1,0 +1,110 @@
+
+.purchase-container {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 40px 25px;
+}
+
+.purchase-card {
+    margin-top: 30px;
+    padding: 40px;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.purchase-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.purchase-label {
+    color: #777;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.purchase-card h1 {
+    color: #fff;
+    font-size: 30px;
+    margin: 18px 0 10px;
+}
+
+.purchase-description {
+    color: #999;
+    font-size: 14px;
+}
+
+.purchase-course {
+    margin-top: 35px;
+    padding: 20px;
+    background: #202020;
+    border-radius: 9px;
+    text-align: left;
+}
+
+.purchase-course span,
+.purchase-total span {
+    color: #999;
+    font-size: 13px;
+}
+
+.purchase-course h2 {
+    color: #fff;
+    font-size: 19px;
+    margin-top: 10px;
+}
+
+.purchase-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 25px 0;
+}
+
+.purchase-total strong {
+    color: #fff;
+    font-size: 26px;
+}
+
+.demo-notice {
+    padding: 14px;
+    margin-bottom: 25px;
+    color: #d6bd80;
+    background: #292417;
+    border: 1px solid #514326;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.pay-button {
+    width: 100%;
+    padding: 15px;
+    background: #315b8a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.pay-button:hover {
+    background: #4075ad;
+}
+
+.cancel-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #888;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.cancel-link:hover {
+    color: #fff;
+}

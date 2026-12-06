@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Оплата курса — DevSpace</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/purchase.css') }}">
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <a href="/" class="logo">DevSpace</a>
+
+    <nav class="navigation">
+        <a href="/#courses">Курсы</a>
+        <a href="/#projects">Проекты</a>
+        <a href="/#articles">Статьи</a>
+        <a href="/profile">Профиль</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="/users/{{ current_user.id }}" class="username">
+            {{ current_user.username }}
+        </a>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <div class="purchase-container">
+
+        <a href="/courses/page/{{ course.id }}" class="back-link">
+            ← Вернуться к курсу
+        </a>
+
+        <div class="purchase-card">
+
+            <div class="purchase-icon">💳</div>
+
+            <span class="purchase-label">
+                DEVSPACE / DEMO PAYMENT
+            </span>
+
+            <h1>Оплата курса</h1>
+
+            <p class="purchase-description">
+                Вы приобретаете доступ к учебному курсу.
+            </p>
+
+            <div class="purchase-course">
+
+                <span>Название курса</span>
+
+                <h2>{{ course.title }}</h2>
+
+            </div>
+
+            <div class="purchase-total">
+
+                <span>К оплате</span>
+
+                <strong>{{ purchase.amount }} ₽</strong>
+
+            </div>
+
+            <div class="demo-notice">
+                Это демонстрационная оплата.
+                Настоящие денежные средства не списываются.
+            </div>
+
+            <form
+                method="post"
+                action="/purchases/{{ purchase.id }}/pay"
+            >
+
+                <button type="submit" class="pay-button">
+                    Подтвердить оплату
+                </button>
+
+            </form>
+
+            <a href="/courses/page/{{ course.id }}" class="cancel-link">
+                Отменить и вернуться к курсу
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

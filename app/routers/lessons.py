@@ -1,27 +1,69 @@
+
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    UploadFile,
+    File,
+    Form,
+    Request
+)
+
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
-from app.dependencies import get_db, get_current_user
+from app.dependencies import (
+    get_db,
+    get_current_user,
+    get_optional_user
+)
+
 from app.models.lesson import Lesson
 from app.models.course import Course
 from app.models.user import User
-from app.schemas.lesson import LessonRead, LessonUpdate
 from app.models.lesson_test import LessonTest
 from app.models.test_question import TestQuestion
 from app.models.test_attempt import TestAttempt
 from app.models.assignment import Assignment
+from app.models.purchase import Purchase
 
-from fastapi import Request
-from fastapi.templating import Jinja2Templates
-from fastapi.responses import RedirectResponse
+from app.schemas.lesson import LessonRead, LessonUpdate
+
 
 router = APIRouter(prefix="/lessons", tags=["Уроки"])
 templates = Jinja2Templates(directory="templates")
 
 
+# ПРОВЕРКА ДОСТУПА К КУРСУ
+def has_course_access(
+    course: Course,
+    current_user: User | None,
+    db: Session
+) -> bool:
+
+    if course.price is None or course.price <= 0:
+        return True
+
+    if current_user and current_user.id == course.user_id:
+        return True
+
+    if not current_user:
+        return False
+
+    purchase = db.query(Purchase).filter(
+        Purchase.user_id == current_user.id,
+        Purchase.course_id == course.id,
+        Purchase.status == "paid"
+    ).first()
+
+    return purchase is not None
+
+
+# СТРАНИЦА СОЗДАНИЯ УРОКА
 @router.get("/create-page")
 def lesson_create_page(
     request: Request,
@@ -36,11 +78,12 @@ def lesson_create_page(
         request=request,
         name="lesson_create.html",
         context={
-            "courses": courses
+            "courses": courses,
+            "user": current_user
         }
     )
 
-
+# СОЗДАНИЕ УРОКА
 @router.post("/create")
 async def create_lessons(
     course_id: int = Form(...),
@@ -66,6 +109,8 @@ async def create_lessons(
 
     image_url = None
 
+    # Загрузка изображения
+
     if image and image.filename:
         allowed_types = {
             "image/jpeg": ".jpg",
@@ -89,6 +134,8 @@ async def create_lessons(
         file_path.write_bytes(await image.read())
 
         image_url = f"/static/uploads/lessons/photos/{filename}"
+
+    # Загрузка видео
 
     if video and video.filename:
         if video.content_type != "video/mp4":
@@ -146,46 +193,93 @@ async def create_lessons(
     db.refresh(lesson)
 
     return RedirectResponse(
-    url=f"/tests/create-page?lesson_id={lesson.id}",
-    status_code=303
-)
+        url=f"/tests/create-page?lesson_id={lesson.id}",
+        status_code=303
+    )
 
-
+# ПОЛУЧЕНИЕ ВСЕХ ДОСТУПНЫХ УРОКОВ
 @router.get("/all", response_model=list[LessonRead])
-def get_lessons(db: Session = Depends(get_db)):
-    return db.query(Lesson).order_by(Lesson.id.desc()).all()
+def get_lessons(
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user)
+):
+    lessons = db.query(Lesson).order_by(
+        Lesson.id.desc()
+    ).all()
+
+    accessible_lessons = []
+
+    for lesson in lessons:
+        course = db.query(Course).filter(
+            Course.id == lesson.course_id
+        ).first()
+
+        if course and has_course_access(course, current_user, db):
+            accessible_lessons.append(lesson)
+
+    return accessible_lessons
 
 
+# ПОЛУЧЕНИЕ УРОКА ПО ID
 @router.get("/{lesson_id}", response_model=LessonRead)
 def get_lesson_by_id(
     lesson_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user)
 ):
     lesson = db.query(Lesson).filter(
         Lesson.id == lesson_id
     ).first()
 
     if lesson is None:
+        raise HTTPException(404, "Урок не найден")
+
+    course = db.query(Course).filter(
+        Course.id == lesson.course_id
+    ).first()
+
+    if course is None:
+        raise HTTPException(404, "Курс не найден")
+
+    if not has_course_access(course, current_user, db):
         raise HTTPException(
-            status_code=404,
-            detail="Урок не найден"
+            status_code=403,
+            detail="Для доступа к уроку необходимо оплатить курс"
         )
 
     return lesson
 
 
+# ПОЛУЧЕНИЕ УРОКОВ КУРСА
 @router.get("/course/{course_id}", response_model=list[LessonRead])
 def get_lessons_by_course(
     course_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user)
 ):
+    course = db.query(Course).filter(
+        Course.id == course_id
+    ).first()
+
+    if course is None:
+        raise HTTPException(404, "Курс не найден")
+
+    if not has_course_access(course, current_user, db):
+        raise HTTPException(
+            status_code=403,
+            detail="Для доступа к урокам необходимо оплатить курс"
+        )
+
     lessons = db.query(Lesson).filter(
         Lesson.course_id == course_id
-    ).order_by(Lesson.position.asc()).all()
+    ).order_by(
+        Lesson.position.asc()
+    ).all()
 
     return lessons
 
 
+# УДАЛЕНИЕ УРОКА
 @router.post("/{lesson_id}/delete")
 def delete_lesson(
     lesson_id: int,
@@ -197,20 +291,14 @@ def delete_lesson(
     ).first()
 
     if lesson is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Урок не найден"
-        )
+        raise HTTPException(404, "Урок не найден")
 
     course = db.query(Course).filter(
         Course.id == lesson.course_id
     ).first()
 
     if course is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Курс не найден"
-        )
+        raise HTTPException(404, "Курс не найден")
 
     if course.user_id != current_user.id:
         raise HTTPException(
@@ -218,13 +306,11 @@ def delete_lesson(
             detail="Вы не можете удалить этот урок"
         )
 
-
     tests = db.query(LessonTest).filter(
         LessonTest.lesson_id == lesson_id
     ).all()
 
     test_ids = [test.id for test in tests]
-
 
     if test_ids:
         db.query(TestAttempt).filter(
@@ -244,7 +330,6 @@ def delete_lesson(
     ).delete(synchronize_session=False)
 
     db.delete(lesson)
-
     db.commit()
 
     return RedirectResponse(
@@ -252,7 +337,7 @@ def delete_lesson(
         status_code=303
     )
 
-
+# РЕДАКТИРОВАНИЕ УРОКА
 @router.put("/{lesson_id}", response_model=LessonRead)
 def update_lesson(
     lesson_id: int,
@@ -265,10 +350,7 @@ def update_lesson(
     ).first()
 
     if lesson is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Урок не найден"
-        )
+        raise HTTPException(404, "Урок не найден")
 
     course = db.query(Course).filter(
         Course.id == lesson.course_id,
@@ -292,20 +374,33 @@ def update_lesson(
     return lesson
 
 
+# ПОДРОБНАЯ СТРАНИЦА УРОКА
 @router.get("/page/{lesson_id}")
 def lesson_page(
     lesson_id: int,
     request: Request,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_user)
 ):
     lesson = db.query(Lesson).filter(
         Lesson.id == lesson_id
     ).first()
 
     if lesson is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Урок не найден"
+        raise HTTPException(404, "Урок не найден")
+
+    course = db.query(Course).filter(
+        Course.id == lesson.course_id
+    ).first()
+
+    if course is None:
+        raise HTTPException(404, "Курс не найден")
+
+
+    if not has_course_access(course, current_user, db):
+        return RedirectResponse(
+            url=f"/courses/page/{course.id}",
+            status_code=303
         )
 
     tests = db.query(LessonTest).filter(
@@ -327,11 +422,20 @@ def lesson_page(
             "questions": questions
         })
 
+    assignments = db.query(Assignment).filter(
+        Assignment.lesson_id == lesson_id
+    ).order_by(
+        Assignment.position.asc()
+    ).all()
+
     return templates.TemplateResponse(
         request=request,
         name="lesson_detail.html",
         context={
             "lesson": lesson,
-            "tests_data": tests_data
+            "course": course,
+            "current_user": current_user,
+            "tests_data": tests_data,
+            "assignments": assignments
         }
     )

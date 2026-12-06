@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -37,7 +37,17 @@
 <main class="main">
 
     <header class="header">
-        <span class="header-label">DEVELOPER COMMUNITY</span>
+            <form action="/search" method="GET" class="header-search">
+        <input
+            type="text"
+            name="q"
+            placeholder="Поиск по DevSpace..."
+            required
+        >
+        <button type="submit">
+            <i class="search-icon">⌕</i>
+        </button>
+    </form>
         <a href="/create" class="create-button">+ Создать</a>
     </header>
 

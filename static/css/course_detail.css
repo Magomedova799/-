@@ -68,6 +68,87 @@
     overflow-wrap: anywhere;
 }
 
+
+
+/* =====================================
+   СТАТУС ДОСТУПА К КУРСУ
+===================================== */
+
+.course-access-status {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 9px 15px;
+    color: #8bc7a0;
+    background: #17251c;
+    border: 1px solid #294c35;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   ЗАКРЫТЫЙ ПЛАТНЫЙ КУРС
+===================================== */
+
+.course-locked {
+    margin-top: 25px;
+    padding: 40px 25px;
+    text-align: center;
+    background: #171717;
+    border: 1px solid #303030;
+    border-radius: 14px;
+}
+
+.lock-icon {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.course-locked h3 {
+    color: #fff;
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.course-locked p {
+    color: #999;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 450px;
+    margin: 0 auto 20px;
+}
+
+.course-purchase-price {
+    color: #fff;
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 22px;
+}
+
+
+/* =====================================
+   КНОПКА ПОКУПКИ
+===================================== */
+
+.buy-course-button {
+    display: inline-block;
+    padding: 13px 30px;
+    background: #315b8a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.buy-course-button:hover {
+    background: #4075ad;
+}
+
+
 /* =====================================
    ИНФОРМАЦИЯ О КУРСЕ
 ===================================== */

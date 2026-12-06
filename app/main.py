@@ -23,7 +23,8 @@ from app.routers.courses import router as courses_router
 from app.routers import assignments
 from app.routers import tests
 from app.routers import social
-
+from app.routers import search
+from app.routers.purchases import router as purchases_router
 
 app = FastAPI(
     title="DevSpace",
@@ -96,4 +97,5 @@ app.include_router(courses_router)
 app.include_router(assignments.router)
 app.include_router(tests.router)
 app.include_router(social.router)
-
+app.include_router(search.router)
+app.include_router(purchases_router)

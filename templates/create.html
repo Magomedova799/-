@@ -1,25 +1,34 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Создание — DevSpace</title>
+
     <link rel="stylesheet" href="/static/css/style.css">
+
     <style>
         .create-container {
+            width: 100%;
             max-width: 900px;
-            margin: 60px auto;
-            padding: 30px;
+            margin: 40px auto;
+            padding: 35px;
+            background: #050505;
+            border: 1px solid #303030;
+            border-radius: 14px;
+            box-sizing: border-box;
         }
 
         .create-container h1 {
             margin-bottom: 10px;
+            color: #fff;
         }
 
         .create-description {
             color: #888;
             margin-bottom: 30px;
+            line-height: 1.6;
         }
 
         .create-options {
@@ -31,68 +40,100 @@
         .create-option {
             display: block;
             padding: 25px;
-            border-radius: 14px;
-            background: var(--card-bg, #fff);
-            color: inherit;
+            border-radius: 12px;
+            background: #0a0a0a;
+            border: 1px solid #303030;
+            color: #e5e5e5;
             text-decoration: none;
-            transition: transform 0.2s;
+            transition: 0.2s ease;
         }
 
         .create-option:hover {
             transform: translateY(-4px);
+            border-color: #3b82f6;
+            background: #0d111a;
         }
 
         .create-option h2 {
-            margin: 0 0 10px;
+            margin: 0 0 12px;
+            color: #3b82f6;
+            font-size: 20px;
         }
 
         .create-option p {
             color: #888;
             margin: 0;
+            line-height: 1.6;
+            font-size: 14px;
         }
 
         .back-link {
             display: inline-block;
             margin-bottom: 25px;
-            color: inherit;
+            color: #888;
             text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: #3b82f6;
+        }
+
+        @media (max-width: 600px) {
+            .create-container {
+                padding: 20px;
+                margin-top: 20px;
+            }
+
+            .create-options {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<div class="create-container">
-    <a href="/" class="back-link">← На главную</a>
+<main class="main">
 
-    <h1>Что хотите создать?</h1>
-    <p class="create-description">
-        Выберите тип материала, который хотите добавить на DevSpace.
-    </p>
+    <div class="create-container">
 
-    <div class="create-options">
-        <a href="/courses/create-page" class="create-option">
-            <h2>📚 Курс</h2>
-            <p>Создайте обучающий курс для других пользователей.</p>
-        </a>
+        <a href="/" class="back-link">← На главную</a>
 
-        <a href="/projects/create-page" class="create-option">
-            <h2>💻 Проект</h2>
-            <p>Поделитесь своей разработкой.</p>
-        </a>
+        <h1>Что хотите создать?</h1>
 
-        <a href="/lessons/create-page" class="create-option">
-            <h2>📝 Урок</h2>
-            <p>Добавьте урок в свой курс.</p>
-        </a>
+        <p class="create-description">
+            Выберите тип материала, который хотите добавить на DevSpace.
+        </p>
 
-        <a href="/articles/create-page" class="create-option">
-            <h2>📖 Статья</h2>
-            <p>Опубликуйте полезную статью.</p>
-        </a>
+        <div class="create-options">
+
+            <a href="/courses/create-page" class="create-option">
+                <h2>📚 Курс</h2>
+                <p>Создайте обучающий курс для других пользователей.</p>
+            </a>
+
+            <a href="/projects/create-page" class="create-option">
+                <h2>💻 Проект</h2>
+                <p>Поделитесь своей разработкой.</p>
+            </a>
+
+            <a href="/lessons/create-page" class="create-option">
+                <h2>📝 Урок</h2>
+                <p>Добавьте урок в свой курс.</p>
+            </a>
+
+            <a href="/articles/create-page" class="create-option">
+                <h2>📖 Статья</h2>
+                <p>Опубликуйте полезную статью.</p>
+            </a>
+
+        </div>
 
     </div>
-</div>
+
+</main>
 
 </body>
 </html>
-```

@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск — DevSpace</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <a href="/" class="logo">DevSpace</a>
+
+    <nav class="navigation">
+        <a href="#courses">Курсы</a>
+        <a href="#projects">Проекты</a>
+        <a href="#articles">Статьи</a>
+        <a href="/profile">Профиль</a>
+        <a href="/">На главную</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        {% if user %}
+            <a href="/users/{{ user.id }}" class="username">
+                {{ user.username }}
+            </a>
+
+            <form action="/logout" method="post">
+                <button type="submit" class="auth-link">Выйти</button>
+            </form>
+        {% else %}
+            <a href="/login" class="auth-link">
+                Войти / зарегистрироваться
+            </a>
+        {% endif %}
+    </div>
+</aside>
+
+<main class="main">
+
+    <header class="header">
+        <form action="/search" method="GET" class="header-search">
+            <input
+                type="text"
+                name="q"
+                value="{{ q }}"
+                placeholder="Поиск по DevSpace..."
+                required
+            >
+            <button type="submit">
+                <i class="search-icon">⌕</i>
+            </button>
+        </form>
+
+        <a href="/create" class="create-button">+ Создать</a>
+    </header>
+
+    <section class="search-results">
+
+        <h1>Результаты поиска</h1>
+
+        <p class="search-query">
+            По запросу: <strong>{{ q }}</strong>
+        </p>
+
+        {% if courses or projects or articles or users %}
+
+            {% if courses %}
+                <h2 id="courses">Курсы</h2>
+
+                <div class="card-grid">
+                    {% for course in courses %}
+                        <div class="card">
+                            <h3>{{ course.title }}</h3>
+
+                            <p>{{ course.description }}</p>
+
+                            <a
+                                href="/courses/page/{{ course.id }}"
+                                class="details-button"
+                            >
+                                Подробнее →
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if projects %}
+                <h2 id="projects">Проекты</h2>
+
+                <div class="card-grid">
+                    {% for project in projects %}
+                        <div class="card">
+                            <h3>{{ project.title }}</h3>
+
+                            <p>{{ project.description }}</p>
+
+                            <a
+                                href="/projects/project/{{ project.id }}"
+                                class="details-button"
+                            >
+                                Подробнее →
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if articles %}
+                <h2 id="articles">Статьи</h2>
+
+                <div class="card-grid">
+                    {% for article in articles %}
+                        <div class="card">
+                            <h3>{{ article.title }}</h3>
+
+                            <a
+                                href="/articles/article/{{ article.id }}"
+                                class="details-button"
+                            >
+                                Подробнее →
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if users %}
+                <h2>Пользователи</h2>
+
+                <div class="card-grid">
+                    {% for user_item in users %}
+                        <div class="card">
+                            <h3>{{ user_item.username }}</h3>
+
+                            <a
+                                href="/users/{{ user_item.id }}"
+                                class="details-button"
+                            >
+                                Подробнее →
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+        {% else %}
+
+            <p>По вашему запросу ничего не найдено.</p>
+
+        {% endif %}
+
+    </section>
+
+    <footer>
+        <span>DevSpace</span>
+        <span>Учись. Создавай. Делись.</span>
+    </footer>
+
+</main>
+
+</body>
+</html>

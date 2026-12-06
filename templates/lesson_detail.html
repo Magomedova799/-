@@ -55,6 +55,28 @@
             </video>
         {% endif %}
 
+
+        
+<!-- Домашние задания -->
+<section class="assignments-section">
+    <h2>Домашние задания</h2>
+
+    {% if assignments %}
+        {% for assignment in assignments %}
+            <div class="assignment-card">
+                <h3>{{ assignment.title }}</h3>
+
+                <div class="assignment-content">
+                    {{ assignment.content }}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>К этому уроку пока нет заданий.</p>
+    {% endif %}
+</section>
+
+
         <hr class="section-divider">
 
         <h2 class="tests-title">Тесты по уроку</h2>

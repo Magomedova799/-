@@ -4,14 +4,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{{ course.title }} — DevSpace</title>
+
     <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', path='css/course_detail.css') }}">
 </head>
 
 <body>
 
+<!-- =====================================
+     БОКОВОЕ МЕНЮ
+===================================== -->
+
 <aside class="sidebar">
+
     <a href="/" class="logo">DevSpace</a>
 
     <nav class="navigation">
@@ -22,128 +29,437 @@
     </nav>
 
     <div class="sidebar-bottom">
+
         {% if current_user %}
+
             <a href="/users/{{ current_user.id }}" class="username">
                 {{ current_user.username }}
             </a>
+
         {% else %}
+
             <a href="/login" class="auth-link">Войти</a>
+
         {% endif %}
+
     </div>
+
 </aside>
 
+
+<!-- =====================================
+     ОСНОВНОЕ СОДЕРЖИМОЕ
+===================================== -->
+
 <main class="main">
+
     <div class="course-content">
 
         <a href="/" class="back-link">← На главную</a>
 
+
+        <!-- =====================================
+             ИНФОРМАЦИЯ О КУРСЕ
+        ====================================== -->
+
         <section class="course-header">
+
             <span class="course-label">DEVSPACE / COURSE</span>
 
             <h1>{{ course.title }}</h1>
 
-            <p class="course-description">{{ course.description }}</p>
+            <p class="course-description">
+                {{ course.description }}
+            </p>
 
             <div class="course-meta">
 
                 <span>
                     Автор:
+
                     {% if author %}
+
                         <a href="/users/{{ author.id }}">
                             {{ author.username }}
                         </a>
+
                     {% else %}
+
                         Неизвестен
+
                     {% endif %}
                 </span>
 
-                <span>Уроков: {{ lessons_data|length }}</span>
+                <span>
+                    Уроков: {{ lessons_data|length }}
+                </span>
 
                 {% if course.price and course.price > 0 %}
-                    <span>Цена: {{ course.price }} ₽</span>
+
+                    <span>
+                        Цена: {{ course.price }} ₽
+                    </span>
+
                 {% else %}
+
                     <span>Бесплатный курс</span>
+
                 {% endif %}
 
-            </div>
-        </section>
+                <!-- ПОДПИСКА НА КУРС -->
 
-        <!-- Программа курса -->
-        <section>
-            <h2 class="lessons-title">Программа курса</h2>
+                <div class="course-subscription">
 
-            {% if lessons_data %}
-                <div class="lessons-grid">
+                    {% if current_user %}
 
-                    {% for item in lessons_data %}
-                        <a href="/lessons/page/{{ item.lesson.id }}" class="lesson-card">
+                        {% if is_author %}
 
-                            <span class="lesson-number">
-                                УРОК {{ item.lesson.position }}
+                            <span>Это ваш курс</span>
+
+                        {% elif is_subscribed %}
+
+                            <span class="subscribed-label">
+                                ✓ Вы подписаны на курс
                             </span>
 
-                            <h3>{{ item.lesson.title }}</h3>
+                            <form
+                                method="post"
+                                action="/subscriptions/courses/{{ course.id }}/unsubscribe"
+                            >
+                                <button
+                                    type="submit"
+                                    class="buy-course-button"
+                                >
+                                    Отписаться
+                                </button>
+                            </form>
 
-                            <p class="lesson-description">
-                                {{ item.lesson.content[:180] }}
-                                {% if item.lesson.content|length > 180 %}...{% endif %}
-                            </p>
+                        {% else %}
 
-                            <div class="lesson-info">
-                                <span>Тесты: {{ item.tests|length }}</span>
-                                <span>Задания: {{ item.assignments|length }}</span>
-                            </div>
+                            <form
+                                method="post"
+                                action="/subscriptions/courses/{{ course.id }}"
+                            >
+                                <button
+                                    type="submit"
+                                    class="buy-course-button"
+                                >
+                                    Подписаться на курс
+                                </button>
+                            </form>
 
-                            <span class="lesson-open">Открыть урок →</span>
+                        {% endif %}
 
+                    {% else %}
+
+                        <a href="/login" class="buy-course-button">
+                            Войти, чтобы подписаться
                         </a>
-                    {% endfor %}
+
+                    {% endif %}
 
                 </div>
-            {% else %}
-                <div class="empty-message">
-                    В этом курсе пока нет уроков.
+
+            </div>
+
+
+            <!-- СТАТУС ДОСТУПА -->
+
+            {% if is_author %}
+
+                <div class="course-access-status">
+                    Вы автор этого курса
                 </div>
+
+            {% elif has_access and not is_free %}
+
+                <div class="course-access-status">
+                    ✓ Курс оплачен. Доступ открыт.
+                </div>
+
+            {% elif is_free and is_subscribed %}
+
+                <div class="course-access-status">
+                    ✓ Вы подписаны на бесплатный курс
+                </div>
+
+            {% elif is_free %}
+
+                <div class="course-access-status">
+                    Бесплатный курс
+                </div>
+
+            {% elif is_subscribed %}
+
+                <div class="course-access-status">
+                    Вы подписаны, но для доступа к урокам необходимо купить курс.
+                </div>
+
+            {% else %}
+
+                <div class="course-access-status">
+                    Для доступа к урокам необходимо купить курс.
+                </div>
+
             {% endif %}
+
         </section>
 
-        <!-- Лайки и комментарии -->
+
+        <!-- =====================================
+             ПРОГРАММА КУРСА
+        ====================================== -->
+
+        <section class="course-program">
+
+            <h2 class="lessons-title">
+                Программа курса
+            </h2>
+
+            {% if has_access %}
+
+                {% if lessons_data %}
+
+                    <div class="lessons-grid">
+
+                        {% for item in lessons_data %}
+
+                            <a
+                                href="/lessons/page/{{ item.lesson.id }}"
+                                class="lesson-card"
+                            >
+
+                                <span class="lesson-number">
+                                    УРОК {{ item.lesson.position }}
+                                </span>
+
+                                <h3>
+                                    {{ item.lesson.title }}
+                                </h3>
+
+                                <p class="lesson-description">
+                                    {{ item.lesson.content[:180] }}
+
+                                    {% if item.lesson.content|length > 180 %}
+                                        ...
+                                    {% endif %}
+                                </p>
+
+                                <div class="lesson-info">
+
+                                    <span>
+                                        Тесты: {{ item.tests|length }}
+                                    </span>
+
+                                    <span>
+                                        Задания: {{ item.assignments|length }}
+                                    </span>
+
+                                </div>
+
+                                <span class="lesson-open">
+                                    Открыть урок →
+                                </span>
+
+                            </a>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-message">
+                        В этом курсе пока нет уроков.
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <!-- =====================================
+                     ЗАКРЫТЫЙ ДОСТУП
+                ====================================== -->
+
+                <div class="course-locked">
+
+                    <div class="lock-icon">🔒</div>
+
+                    <h3>Доступ к урокам закрыт</h3>
+
+                    <p>
+
+                        {% if is_free %}
+
+                            Подпишитесь на бесплатный курс, чтобы получить
+                            доступ ко всем урокам, тестам и заданиям.
+
+                        {% else %}
+
+                            Купите курс, чтобы получить доступ
+                            ко всем урокам, тестам и заданиям.
+
+                        {% endif %}
+
+                    </p>
+
+                    {% if is_free %}
+
+                        <div class="course-purchase-price">
+                            Бесплатно
+                        </div>
+
+                    {% else %}
+
+                        <div class="course-purchase-price">
+                            {{ course.price }} ₽
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if current_user %}
+
+                        {% if is_free %}
+
+                            {% if not is_subscribed %}
+
+                                <form
+                                    method="post"
+                                    action="/subscriptions/courses/{{ course.id }}"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="buy-course-button"
+                                    >
+                                        Подписаться на курс
+                                    </button>
+                                </form>
+
+                            {% else %}
+
+                                <span class="subscribed-label">
+                                    Вы уже подписаны на курс
+                                </span>
+
+                                <form
+                                    method="post"
+                                    action="/subscriptions/courses/{{ course.id }}/unsubscribe"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="buy-course-button"
+                                    >
+                                        Отписаться
+                                    </button>
+                                </form>
+
+                            {% endif %}
+
+                        {% else %}
+
+                            <form
+                                method="post"
+                                action="/courses/{{ course.id }}/buy"
+                            >
+                                <button
+                                    type="submit"
+                                    class="buy-course-button"
+                                >
+                                    Купить курс — {{ course.price }} ₽
+                                </button>
+                            </form>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <a
+                            href="/login"
+                            class="buy-course-button"
+                        >
+                            Войти, чтобы получить доступ
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- =====================================
+             ЛАЙКИ И КОММЕНТАРИИ
+        ====================================== -->
+
         <section class="social-section">
 
-            <h2 class="lessons-title">Обсуждение курса</h2>
+            <h2 class="lessons-title">
+                Обсуждение курса
+            </h2>
+
+
+            <!-- ЛАЙКИ -->
 
             <div class="social-actions">
 
                 {% if current_user %}
-                    <form method="post" action="/courses/page/{{ course.id }}/like">
-                        <button type="submit" class="social-button">
+
+                    <form
+                        method="post"
+                        action="/courses/page/{{ course.id }}/like"
+                    >
+
+                        <button
+                            type="submit"
+                            class="social-button"
+                        >
+
                             {% if is_liked %}
+
                                 ♥ Убрать лайк
+
                             {% else %}
+
                                 ♡ Нравится
+
                             {% endif %}
+
                         </button>
+
                     </form>
+
                 {% else %}
+
                     <a href="/login" class="social-button">
                         Войти, чтобы поставить лайк
                     </a>
+
                 {% endif %}
 
-                <span>Лайков: {{ likes_count }}</span>
+                <span>
+                    Лайков: {{ likes_count }}
+                </span>
 
             </div>
+
+
+            <!-- КОММЕНТАРИИ -->
 
             <div class="comments-box">
 
                 <h3>Комментарии</h3>
 
                 {% if current_user %}
+
                     <form
                         method="post"
                         action="/courses/page/{{ course.id }}/comment"
                         class="comment-form"
                     >
+
                         <textarea
                             name="content"
                             placeholder="Напиши свой комментарий..."
@@ -151,43 +467,69 @@
                             required
                         ></textarea>
 
-                        <button type="submit" class="social-button">
+                        <button
+                            type="submit"
+                            class="social-button"
+                        >
                             Отправить комментарий
                         </button>
+
                     </form>
+
                 {% else %}
+
                     <p class="social-hint">
-                        <a href="/login">Войди в аккаунт</a>,
+
+                        <a href="/login">
+                            Войди в аккаунт
+                        </a>,
+
                         чтобы оставить комментарий.
+
                     </p>
+
                 {% endif %}
 
+
+                <!-- СПИСОК КОММЕНТАРИЕВ -->
+
                 {% if comments %}
+
                     {% for comment, username in comments %}
+
                         <div class="comment-item">
 
                             <div class="comment-author">
+
                                 <a href="/users/{{ comment.user_id }}">
                                     {{ username }}
                                 </a>
+
                             </div>
 
-                            <div class="comment-text">{{ comment.content }}</div>
+                            <div class="comment-text">
+                                {{ comment.content }}
+                            </div>
 
                         </div>
+
                     {% endfor %}
+
                 {% else %}
+
                     <p class="social-hint">
                         Комментариев пока нет.
                     </p>
+
                 {% endif %}
 
             </div>
+
         </section>
 
     </div>
+
 </main>
 
 </body>
 </html>
-

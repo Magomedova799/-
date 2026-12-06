@@ -1,4 +1,6 @@
+
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -15,27 +17,50 @@ from app.models.project import Project
 router = APIRouter(tags=["Подписки, лайки и комментарии"])
 
 
+# ==========================================
+# СХЕМЫ
+# ==========================================
+
 class CommentCreate(BaseModel):
     content: str = Field(min_length=1, max_length=2000)
+
+
+# ==========================================
+# ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+# ==========================================
 
 def get_subscription_field(target_type: str):
     if target_type == "authors":
         return "author_id", User
+
     if target_type == "courses":
         return "course_id", Course
 
-    raise HTTPException(status_code=400, detail="Неверный тип подписки")
+    raise HTTPException(
+        status_code=400,
+        detail="Неверный тип подписки"
+    )
+
 
 def get_content_field(target_type: str):
     if target_type == "courses":
         return "course_id", Course
+
     if target_type == "articles":
         return "article_id", Article
+
     if target_type == "projects":
         return "project_id", Project
 
-    raise HTTPException(status_code=400, detail="Неверный тип объекта")
+    raise HTTPException(
+        status_code=400,
+        detail="Неверный тип объекта"
+    )
 
+
+# ==========================================
+# ПОДПИСКИ
+# ==========================================
 
 @router.post("/subscriptions/{target_type}/{target_id}")
 def subscribe(
@@ -46,21 +71,58 @@ def subscribe(
 ):
     field, model = get_subscription_field(target_type)
 
-    target = db.query(model).filter(model.id == target_id).first()
+    target = db.query(model).filter(
+        model.id == target_id
+    ).first()
+
     if target is None:
-        raise HTTPException(status_code=404, detail="Объект не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Объект не найден"
+        )
 
+    # Нельзя подписаться на самого себя
     if target_type == "authors" and target_id == current_user.id:
-        raise HTTPException(status_code=400, detail="Нельзя подписаться на себя")
+        raise HTTPException(
+            status_code=400,
+            detail="Нельзя подписаться на себя"
+        )
 
+    # Дополнительная логика для подписки на курс
+    if target_type == "courses":
+
+        # Автор курса уже имеет доступ
+        if target.user_id == current_user.id:
+            return RedirectResponse(
+                url=f"/courses/page/{target_id}",
+                status_code=303
+            )
+
+        # Проверяем существующую подписку
+        existing = db.query(Subscription).filter(
+            Subscription.user_id == current_user.id,
+            Subscription.course_id == target_id
+        ).first()
+
+        if existing:
+            return RedirectResponse(
+                url=f"/courses/page/{target_id}",
+                status_code=303
+            )
+
+    # Проверяем повторную подписку
     existing = db.query(Subscription).filter(
         Subscription.user_id == current_user.id,
         getattr(Subscription, field) == target_id
     ).first()
 
     if existing:
-        raise HTTPException(status_code=409, detail="Вы уже подписаны")
+        raise HTTPException(
+            status_code=409,
+            detail="Вы уже подписаны"
+        )
 
+    # Создаём подписку
     subscription = Subscription(
         user_id=current_user.id,
         **{field: target_id}
@@ -68,6 +130,12 @@ def subscribe(
 
     db.add(subscription)
     db.commit()
+
+    if target_type == "courses":
+       return RedirectResponse(
+        url=f"/courses/page/{target_id}",
+        status_code=303
+    )
 
     return {"message": "Подписка оформлена"}
 
@@ -87,12 +155,17 @@ def unsubscribe(
     ).first()
 
     if subscription is None:
-        raise HTTPException(status_code=404, detail="Подписка не найдена")
+        raise HTTPException(
+            status_code=404,
+            detail="Подписка не найдена"
+        )
 
     db.delete(subscription)
     db.commit()
 
-    return {"message": "Вы отписались"}
+    return {
+        "message": "Вы отписались"
+    }
 
 
 @router.get("/subscriptions/my")
@@ -115,6 +188,10 @@ def get_my_subscriptions(
     ]
 
 
+# ==========================================
+# ЛАЙКИ
+# ==========================================
+
 @router.post("/likes/{target_type}/{target_id}")
 def add_like(
     target_type: str,
@@ -124,9 +201,15 @@ def add_like(
 ):
     field, model = get_content_field(target_type)
 
-    target = db.query(model).filter(model.id == target_id).first()
+    target = db.query(model).filter(
+        model.id == target_id
+    ).first()
+
     if target is None:
-        raise HTTPException(status_code=404, detail="Объект не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Объект не найден"
+        )
 
     existing = db.query(Like).filter(
         Like.user_id == current_user.id,
@@ -134,7 +217,10 @@ def add_like(
     ).first()
 
     if existing:
-        raise HTTPException(status_code=409, detail="Вы уже поставили лайк")
+        raise HTTPException(
+            status_code=409,
+            detail="Вы уже поставили лайк"
+        )
 
     like = Like(
         user_id=current_user.id,
@@ -144,7 +230,9 @@ def add_like(
     db.add(like)
     db.commit()
 
-    return {"message": "Лайк поставлен"}
+    return {
+        "message": "Лайк поставлен"
+    }
 
 
 @router.delete("/likes/{target_type}/{target_id}")
@@ -162,12 +250,17 @@ def remove_like(
     ).first()
 
     if like is None:
-        raise HTTPException(status_code=404, detail="Лайк не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Лайк не найден"
+        )
 
     db.delete(like)
     db.commit()
 
-    return {"message": "Лайк удалён"}
+    return {
+        "message": "Лайк удалён"
+    }
 
 
 @router.get("/likes/my")
@@ -191,6 +284,9 @@ def get_my_likes(
     ]
 
 
+# ==========================================
+# КОММЕНТАРИИ
+# ==========================================
 
 @router.post("/comments/{target_type}/{target_id}")
 def add_comment(
@@ -202,9 +298,15 @@ def add_comment(
 ):
     field, model = get_content_field(target_type)
 
-    target = db.query(model).filter(model.id == target_id).first()
+    target = db.query(model).filter(
+        model.id == target_id
+    ).first()
+
     if target is None:
-        raise HTTPException(status_code=404, detail="Объект не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Объект не найден"
+        )
 
     comment = Comment(
         user_id=current_user.id,
@@ -231,15 +333,27 @@ def get_comments(
 ):
     field, model = get_content_field(target_type)
 
-    target = db.query(model).filter(model.id == target_id).first()
-    if target is None:
-        raise HTTPException(status_code=404, detail="Объект не найден")
+    target = db.query(model).filter(
+        model.id == target_id
+    ).first()
 
-    comments = db.query(Comment, User.username).join(
-        User, Comment.user_id == User.id
+    if target is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Объект не найден"
+        )
+
+    comments = db.query(
+        Comment,
+        User.username
+    ).join(
+        User,
+        Comment.user_id == User.id
     ).filter(
         getattr(Comment, field) == target_id
-    ).order_by(Comment.created_at.desc()).all()
+    ).order_by(
+        Comment.created_at.desc()
+    ).all()
 
     return [
         {
@@ -251,6 +365,25 @@ def get_comments(
         for comment, username in comments
     ]
 
+@router.post("/subscriptions/courses/{course_id}/unsubscribe")
+def unsubscribe_from_course(
+    course_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    subscription = db.query(Subscription).filter(
+        Subscription.user_id == current_user.id,
+        Subscription.course_id == course_id
+    ).first()
+
+    if subscription:
+        db.delete(subscription)
+        db.commit()
+
+    return RedirectResponse(
+        url=f"/courses/page/{course_id}",
+        status_code=303
+    )
 
 @router.delete("/comments/{comment_id}")
 def delete_comment(
@@ -272,4 +405,6 @@ def delete_comment(
     db.delete(comment)
     db.commit()
 
-    return {"message": "Комментарий удалён"}
+    return {
+        "message": "Комментарий удалён"
+    }

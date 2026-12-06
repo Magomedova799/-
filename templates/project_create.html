@@ -3,44 +3,120 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Создать проект — DevSpace</title>
+
     <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .create-container {
+            margin-top: 40px;
+        }
+
+        .create-container h1 {
+            color: #fff;
+        }
+
+        .create-container input:focus,
+        .create-container textarea:focus,
+        .create-container select:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .create-container button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+        }
+
+        .create-container button:hover {
+            background: #2563eb;
+        }
+
+        .create-container > a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #888;
+            text-decoration: none;
+        }
+
+        .create-container > a:hover {
+            color: #3b82f6;
+        }
+    </style>
 </head>
+
 <body>
-    <main class="create-container">
+
+<main class="main">
+
+    <div class="create-container">
+
         <h1>Опубликовать проект</h1>
+        <p>Расскажите сообществу о своём проекте.</p>
 
         <form action="/projects/create" method="post" enctype="multipart/form-data">
+
             <label>Название</label>
-            <input name="title" required>
+            <input
+                type="text"
+                name="title"
+                placeholder="Название проекта"
+                required
+            >
 
             <label>Описание</label>
-            <textarea name="description" required rows="6"></textarea>
+            <textarea
+                name="description"
+                rows="6"
+                placeholder="Расскажите о проекте..."
+                required
+            ></textarea>
 
             <label>Технологии</label>
-            <input name="technologies" required placeholder="Python, FastAPI, PostgreSQL">
+            <input
+                type="text"
+                name="technologies"
+                placeholder="Python, FastAPI, PostgreSQL"
+                required
+            >
 
             <label>Категория</label>
             <select name="category_id">
                 <option value="">Без категории</option>
+
                 {% for category in categories %}
-                    <option value="{{ category.id }}">{{ category.name }}</option>
+                    <option value="{{ category.id }}">
+                        {{ category.name }}
+                    </option>
                 {% endfor %}
+
             </select>
 
             <label>GitHub</label>
-            <input type="url" name="github_url">
+            <input type="url" name="github_url" placeholder="https://github.com/...">
 
             <label>Демо</label>
-            <input type="url" name="demo_url">
+            <input type="url" name="demo_url" placeholder="https://...">
 
             <label>Изображение</label>
-            <input type="file" name="file" accept="image/jpeg,image/png,image/webp">
+            <input
+                type="file"
+                name="file"
+                accept="image/jpeg,image/png,image/webp"
+            >
 
             <button type="submit">Опубликовать проект</button>
+
         </form>
 
-        <a href="/create">Назад</a>
-    </main>
+        <a href="/create">← Назад к выбору</a>
+
+    </div>
+
+</main>
+
 </body>
 </html>
+

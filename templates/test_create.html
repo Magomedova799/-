@@ -9,36 +9,60 @@
     <link rel="stylesheet" href="/static/css/style.css">
 
     <style>
-        body {
-            background: #11111b;
-            color: #fff;
-            font-family: Arial, sans-serif;
-        }
-
         .test-container {
+            width: 100%;
             max-width: 850px;
             margin: 40px auto;
-            padding: 30px;
+            padding: 35px;
+            background: #050505;
+            border: 1px solid #303030;
+            border-radius: 14px;
+            box-sizing: border-box;
         }
 
-        input[type="text"],
-        textarea {
+        .test-container h1 {
+            color: #fff;
+        }
+
+        .test-container p {
+            color: #888;
+        }
+
+        .test-container label {
+            display: block;
+            margin-bottom: 5px;
+            color: #e5e5e5;
+        }
+
+        .test-container input[type="text"],
+        .test-container textarea {
             width: 100%;
             padding: 12px;
             margin: 8px 0 18px;
-            border: 1px solid #444;
+            border: 1px solid #303030;
             border-radius: 8px;
-            background: #20202a;
-            color: white;
+            background: #111;
+            color: #e5e5e5;
             box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        .test-container input:focus,
+        .test-container textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
         }
 
         .question-card {
             padding: 22px;
             margin: 25px 0;
-            border: 1px solid #444;
+            border: 1px solid #303030;
             border-radius: 12px;
-            background: #191923;
+            background: #080808;
+        }
+
+        .question-card h3 {
+            color: #3b82f6;
         }
 
         .option-row {
@@ -49,111 +73,136 @@
 
         .option-row input[type="radio"] {
             width: auto;
+            accent-color: #3b82f6;
         }
 
         .option-row input[type="text"] {
             flex: 1;
         }
 
-        button {
+        .test-container button {
             padding: 13px 24px;
             border: none;
             border-radius: 8px;
-            background: #7657e8;
+            background: #3b82f6;
             color: white;
             cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .test-container button:hover {
+            background: #2563eb;
         }
 
         .skip-link {
             margin-left: 15px;
-            color: #aaa;
+            color: #888;
+            text-decoration: none;
+        }
+
+        .skip-link:hover {
+            color: #3b82f6;
+        }
+
+        @media (max-width: 600px) {
+            .test-container {
+                padding: 20px;
+            }
+
+            .option-row {
+                gap: 8px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<main class="test-container">
+<main class="main">
 
-    <h1>Создание теста</h1>
+    <div class="test-container">
 
-    <p>Урок: <strong>{{ lesson.title }}</strong></p>
-    <p>Добавьте вопросы и отметьте правильные ответы.</p>
+        <h1>Создание теста</h1>
 
-    <form action="/tests/create-form" method="post">
+        <p>Урок: <strong>{{ lesson.title }}</strong></p>
+        <p>Добавьте вопросы и отметьте правильные ответы.</p>
 
-        <input type="hidden" name="lesson_id" value="{{ lesson.id }}">
+        <form action="/tests/create-form" method="post">
 
-        <label>Название теста</label>
-        <input
-            type="text"
-            name="title"
-            placeholder="Например: Проверка знаний по Python"
-            maxlength="200"
-            required
-        >
+            <input type="hidden" name="lesson_id" value="{{ lesson.id }}">
 
-        <label>Описание теста</label>
-        <textarea
-            name="description"
-            rows="3"
-            maxlength="500"
-            placeholder="Краткое описание"
-        ></textarea>
+            <label>Название теста</label>
+            <input
+                type="text"
+                name="title"
+                placeholder="Например: Проверка знаний по Python"
+                maxlength="200"
+                required
+            >
 
-        {% for number in range(1, 6) %}
-
-        <section class="question-card">
-
-            <h3>Вопрос {{ number }}</h3>
-
-            <label>Текст вопроса</label>
+            <label>Описание теста</label>
             <textarea
-                name="question_{{ number }}"
-                rows="2"
-                placeholder="Введите вопрос"
-                maxlength="1000"
+                name="description"
+                rows="3"
+                maxlength="500"
+                placeholder="Краткое описание"
             ></textarea>
 
-            <p><strong>Варианты ответа</strong></p>
-            <p>Отметьте кружком правильный вариант.</p>
+            {% for number in range(1, 6) %}
 
-            {% for option in range(1, 5) %}
+            <section class="question-card">
 
-            <div class="option-row">
+                <h3>Вопрос {{ number }}</h3>
 
-                <input
-                    type="radio"
-                    name="correct_{{ number }}"
-                    value="{{ option - 1 }}"
-                >
+                <label>Текст вопроса</label>
+                <textarea
+                    name="question_{{ number }}"
+                    rows="2"
+                    placeholder="Введите вопрос"
+                    maxlength="1000"
+                ></textarea>
 
-                <input
-                    type="text"
-                    name="option_{{ number }}_{{ option }}"
-                    placeholder="Вариант {{ option }}"
-                >
+                <p><strong>Варианты ответа</strong></p>
+                <p>Отметьте кружком правильный вариант.</p>
 
-            </div>
+                {% for option in range(1, 5) %}
+
+                <div class="option-row">
+
+                    <input
+                        type="radio"
+                        name="correct_{{ number }}"
+                        value="{{ option - 1 }}"
+                    >
+
+                    <input
+                        type="text"
+                        name="option_{{ number }}_{{ option }}"
+                        placeholder="Вариант {{ option }}"
+                    >
+
+                </div>
+
+                {% endfor %}
+
+            </section>
 
             {% endfor %}
 
-        </section>
+            <button type="submit">
+                Сохранить тест и продолжить
+            </button>
 
-        {% endfor %}
+            <a
+                class="skip-link"
+                href="/assignments/create-page?lesson_id={{ lesson.id }}"
+            >
+                Пропустить тест
+            </a>
 
-        <button type="submit">
-            Сохранить тест и продолжить
-        </button>
+        </form>
 
-        <a
-            class="skip-link"
-            href="/assignments/create-page?lesson_id={{ lesson.id }}"
-        >
-            Пропустить тест
-        </a>
-
-    </form>
+    </div>
 
 </main>
 
