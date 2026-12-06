@@ -1,47 +1,67 @@
+
 import os
 import uuid
 
-from fastapi import (APIRouter, Depends,HTTPException,UploadFile,File, Form)
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    UploadFile,
+    File,
+    Form,
+    Request
+)
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
-from app.dependencies import get_db, get_current_user
+from app.dependencies import get_db, get_current_user, get_optional_user
 from app.models.project import Project
 from app.models.user import User
-from app.schemas.project import ProjectCreate, ProjectRead
-from fastapi.responses import RedirectResponse
-from fastapi import Request
-from fastapi.templating import Jinja2Templates
-from app.dependencies import get_optional_user
+from app.models.category import Category
 from app.models.like import Like
 from app.models.comment import Comment
-from app.models.category import Category
+from app.schemas.project import ProjectRead
 
 
 router = APIRouter(
     prefix="/projects",
     tags=["Проекты"]
 )
+
 templates = Jinja2Templates(directory="templates")
+
+
+# =====================================
+# СТРАНИЦА СОЗДАНИЯ ПРОЕКТА
+# =====================================
 
 @router.get("/create-page")
 def project_create_page(
     request: Request,
     db: Session = Depends(get_db)
 ):
-    categories = db.query(Category).all()
+    categories = db.query(Category).order_by(Category.name).all()
 
     return templates.TemplateResponse(
         request=request,
         name="project_create.html",
-        context={"categories": categories}
+        context={
+            "categories": categories
+        }
     )
+
+
+# =====================================
+# СОЗДАНИЕ ПРОЕКТА
+# =====================================
 
 @router.post("/create")
 def create_project(
     title: str = Form(...),
     description: str = Form(...),
     technologies: str = Form(...),
-    category_id: int | None = Form(None),
+    category_id: str = Form(""),
     github_url: str | None = Form(None),
     demo_url: str | None = Form(None),
     file: UploadFile | None = File(None),
@@ -49,6 +69,27 @@ def create_project(
     current_user: User = Depends(get_current_user)
 ):
     image_url = None
+
+    selected_category_id = None
+
+    if category_id.strip():
+        try:
+            selected_category_id = int(category_id)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail="Некорректная категория"
+            )
+
+        category = db.query(Category).filter(
+            Category.id == selected_category_id
+        ).first()
+
+        if category is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Выбранная категория не найдена"
+            )
 
     if file and file.filename:
         allowed_types = {
@@ -80,7 +121,7 @@ def create_project(
         title=title,
         description=description,
         technologies=technologies,
-        category_id=category_id,
+        category_id=selected_category_id,
         github_url=github_url or None,
         demo_url=demo_url or None,
         image_url=image_url,
@@ -97,26 +138,45 @@ def create_project(
     )
 
 
+# =====================================
+# ПОЛУЧЕНИЕ ВСЕХ ПРОЕКТОВ
+# =====================================
 
 @router.get("/", response_model=list[ProjectRead])
-def get_projects(db: Session = Depends(get_db)):
+def get_projects(
+    db: Session = Depends(get_db)
+):
     projects = (
         db.query(Project)
         .order_by(Project.id.desc())
         .all()
     )
+
     return projects
+
+
+# =====================================
+# ПРОЕКТЫ ПО КАТЕГОРИИ
+# =====================================
 
 @router.get("/category/{category_id}", response_model=list[ProjectRead])
 def get_projects_by_category(
     category_id: int,
     db: Session = Depends(get_db)
 ):
-    projects = db.query(Project).filter(
-        Project.category_id == category_id
-    ).order_by(Project.id.desc()).all()
+    projects = (
+        db.query(Project)
+        .filter(Project.category_id == category_id)
+        .order_by(Project.id.desc())
+        .all()
+    )
 
     return projects
+
+
+# =====================================
+# СТРАНИЦА РЕДАКТИРОВАНИЯ ПРОЕКТА
+# =====================================
 
 @router.get("/{project_id}/edit")
 def project_edit_page(
@@ -131,16 +191,30 @@ def project_edit_page(
     ).first()
 
     if project is None:
-        raise HTTPException(404, "Проект не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Проект не найден"
+        )
+
+    categories = (
+        db.query(Category)
+        .order_by(Category.name)
+        .all()
+    )
 
     return templates.TemplateResponse(
         request=request,
         name="project_edit.html",
         context={
-            "project": project
+            "project": project,
+            "categories": categories
         }
     )
 
+
+# =====================================
+# СОХРАНЕНИЕ ИЗМЕНЕНИЙ ПРОЕКТА
+# =====================================
 
 @router.post("/{project_id}/edit")
 def update_project_form(
@@ -148,7 +222,7 @@ def update_project_form(
     title: str = Form(...),
     description: str = Form(...),
     technologies: str = Form(...),
-    category_id: int | None = Form(None),
+    category_id: str = Form(""),
     github_url: str | None = Form(None),
     demo_url: str | None = Form(None),
     db: Session = Depends(get_db),
@@ -160,12 +234,36 @@ def update_project_form(
     ).first()
 
     if project is None:
-        raise HTTPException(404, "Проект не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Проект не найден"
+        )
+
+    selected_category_id = None
+
+    if category_id.strip():
+        try:
+            selected_category_id = int(category_id)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail="Некорректная категория"
+            )
+
+        category = db.query(Category).filter(
+            Category.id == selected_category_id
+        ).first()
+
+        if category is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Выбранная категория не найдена"
+            )
 
     project.title = title
     project.description = description
     project.technologies = technologies
-    project.category_id = category_id
+    project.category_id = selected_category_id
     project.github_url = github_url or None
     project.demo_url = demo_url or None
 
@@ -176,6 +274,10 @@ def update_project_form(
         status_code=303
     )
 
+
+# =====================================
+# УДАЛЕНИЕ ПРОЕКТА
+# =====================================
 
 @router.post("/{project_id}/delete")
 @router.delete("/{project_id}/delete")
@@ -203,6 +305,10 @@ def delete_project(
         status_code=303
     )
 
+
+# =====================================
+# СТРАНИЦА ПРОЕКТА
+# =====================================
 
 @router.get("/project/{project_id}")
 def project_page(
@@ -259,6 +365,10 @@ def project_page(
     )
 
 
+# =====================================
+# ЛАЙК ПРОЕКТА
+# =====================================
+
 @router.post("/project/{project_id}/like")
 def toggle_project_like(
     project_id: int,
@@ -270,7 +380,10 @@ def toggle_project_like(
     ).first()
 
     if project is None:
-        raise HTTPException(404, "Проект не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Проект не найден"
+        )
 
     like = db.query(Like).filter(
         Like.project_id == project_id,
@@ -280,10 +393,12 @@ def toggle_project_like(
     if like:
         db.delete(like)
     else:
-        db.add(Like(
-            user_id=current_user.id,
-            project_id=project_id
-        ))
+        db.add(
+            Like(
+                user_id=current_user.id,
+                project_id=project_id
+            )
+        )
 
     db.commit()
 
@@ -292,6 +407,10 @@ def toggle_project_like(
         status_code=303
     )
 
+
+# =====================================
+# ДОБАВЛЕНИЕ КОММЕНТАРИЯ
+# =====================================
 
 @router.post("/project/{project_id}/comment")
 def add_project_comment(
@@ -305,7 +424,10 @@ def add_project_comment(
     ).first()
 
     if project is None:
-        raise HTTPException(404, "Проект не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Проект не найден"
+        )
 
     content = content.strip()
 
