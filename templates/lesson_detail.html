@@ -49,11 +49,31 @@
         {% endif %}
 
         {% if lesson.video_url %}
+    <div class="lesson-video-container">
+
+        {% if "youtube.com" in lesson.video_url or "youtu.be" in lesson.video_url %}
+
+            {% set video_id = lesson.video_url.split("v=")[-1].split("&")[0] if "v=" in lesson.video_url else lesson.video_url.split("/")[-1].split("?")[0] %}
+
+            <iframe
+                class="lesson-video"
+                src="https://www.youtube-nocookie.com/embed/{{ video_id }}"
+                title="Видео к уроку"
+                allowfullscreen
+                loading="lazy">
+            </iframe>
+
+        {% else %}
+
             <video controls class="lesson-video">
                 <source src="{{ lesson.video_url }}" type="video/mp4">
                 Ваш браузер не поддерживает воспроизведение видео.
             </video>
+
         {% endif %}
+
+    </div>
+{% endif %}
 
 
         

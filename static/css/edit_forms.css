@@ -1,0 +1,117 @@
+
+/* =====================================
+   СТРАНИЦЫ РЕДАКТИРОВАНИЯ
+===================================== */
+
+.edit-page {
+    width: 100%;
+    max-width: 850px;
+    padding: 40px 30px;
+    margin: 0 auto;
+}
+
+.edit-card {
+    padding: 35px;
+    background: #050505;
+    border: 1px solid #303030;
+    border-radius: 16px;
+}
+
+.edit-title {
+    margin: 0 0 30px;
+    color: #e5e5e5;
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: -0.8px;
+}
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.edit-form label {
+    margin-top: 12px;
+    color: #ccc;
+    font-size: 14px;
+}
+
+.edit-form input,
+.edit-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    color: #e5e5e5;
+    background: #101010;
+    border: 1px solid #303030;
+    border-radius: 9px;
+    outline: none;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s ease;
+}
+
+.edit-form input:focus,
+.edit-form textarea:focus {
+    border-color: #3b82f6;
+}
+
+.edit-form textarea {
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.edit-form button {
+    align-self: flex-start;
+    margin-top: 20px;
+    padding: 13px 25px;
+    color: white;
+    background: #3b82f6;
+    border: 1px solid #3b82f6;
+    border-radius: 30px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.edit-form button:hover {
+    color: #3b82f6;
+    background: transparent;
+}
+
+.edit-back {
+    display: inline-block;
+    margin-top: 25px;
+    color: #888;
+    font-size: 13px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.edit-back:hover {
+    color: #3b82f6;
+}
+
+/* =====================================
+   АДАПТИВНОСТЬ
+===================================== */
+
+@media (max-width: 700px) {
+    .edit-page {
+        padding: 25px 15px;
+    }
+
+    .edit-card {
+        padding: 22px 18px;
+    }
+
+    .edit-title {
+        font-size: 25px;
+    }
+
+    .edit-form button {
+        width: 100%;
+    }
+}

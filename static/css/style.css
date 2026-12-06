@@ -1554,3 +1554,41 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =====================================
+   ЛИЧНЫЙ ПРОФИЛЬ — ОТСТУПЫ
+===================================== */
+
+/* Отступ между шапкой и карточкой пользователя */
+.main > .header + .profile-header {
+    margin-top: 55px;
+}
+
+/* Кнопки в верхней части страницы */
+.profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+/* Информация о пользователе */
+.profile-header {
+    margin-bottom: 30px;
+}
+
+/* Расстояние до статистики */
+.profile-statistics {
+    margin-top: 30px;
+}
+
+@media (max-width: 700px) {
+    .main > .header + .profile-header {
+        margin-top: 30px;
+    }
+
+    .profile-actions {
+        gap: 10px;
+    }
+}

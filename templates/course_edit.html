@@ -4,50 +4,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Редактирование курса — DevSpace</title>
+
     <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/edit_forms.css">
 </head>
 <body>
 
-<div class="container">
-    <div class="form-container">
-        <h1>Редактирование курса</h1>
+<div class="sidebar">
+    <h2>DevSpace</h2>
 
-        <form action="/courses/{{ course.id }}/edit" method="POST">
+    <nav class="navigation">
+        <a href="/">Главная</a>
+        <a href="/#courses">Курсы</a>
+        <a href="/#projects">Проекты</a>
+        <a href="/#articles">Статьи</a>
+        <a href="/profile">Профиль</a>
+    </nav>
+</div>
 
-            <label for="title">Название курса</label>
-            <input
-                type="text"
-                id="title"
-                name="title"
-                value="{{ course.title }}"
-                required
+<div class="main">
+    <main class="edit-page">
+        <div class="edit-card">
+
+            <h1 class="edit-title">Редактирование курса</h1>
+
+            <form
+                action="/courses/{{ course.id }}/edit"
+                method="post"
+                class="edit-form"
             >
+                <label for="title">Название курса</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ course.title }}"
+                    required
+                >
 
-            <label for="description">Описание</label>
-            <textarea
-                id="description"
-                name="description"
-                rows="6"
-                required
-            >{{ course.description }}</textarea>
+                <label for="description">Описание</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="6"
+                    required
+                >{{ course.description }}</textarea>
 
-            <label for="price">Стоимость</label>
-            <input
-                type="number"
-                id="price"
-                name="price"
-                min="0"
-                step="0.01"
-                value="{{ course.price }}"
-                required
-            >
+                <label for="price">Стоимость</label>
+                <input
+                    type="number"
+                    id="price"
+                    name="price"
+                    min="0"
+                    step="0.01"
+                    value="{{ course.price }}"
+                    required
+                >
 
-            <button type="submit">Сохранить изменения</button>
-        </form>
+                <button type="submit">Сохранить изменения</button>
+            </form>
 
-        <a href="/profile">Вернуться в профиль</a>
-    </div>
+            <a href="/profile" class="edit-back">
+                ← Вернуться в профиль
+            </a>
+
+        </div>
+    </main>
 </div>
 
 </body>

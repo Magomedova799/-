@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,68 +8,73 @@
     <title>Результат теста | DevSpace</title>
 
     <link rel="stylesheet" href="/static/css/style.css">
-
-    <style>
-        .result-content {
-            max-width: 700px;
-            padding: 60px 0;
-        }
-
-        .result-card {
-            margin-top: 25px;
-            padding: 30px;
-            background: #1b1b1b;
-            border: 1px solid #303030;
-            border-radius: 12px;
-        }
-
-        .result-score {
-            font-size: 32px;
-            margin: 25px 0;
-            color: #a78bfa;
-        }
-
-        .back-button {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 12px 24px;
-            background: #7c5cff;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-        }
-    </style>
+    <link rel="stylesheet" href="/static/css/test_result.css">
 </head>
 
 <body>
 
+<!-- БОКОВОЕ МЕНЮ -->
 <div class="sidebar">
     <h2>DevSpace</h2>
 
     <nav class="navigation">
         <a href="/">Главная</a>
         <a href="/#courses">Курсы</a>
+        <a href="/#projects">Проекты</a>
+        <a href="/#articles">Статьи</a>
         <a href="/profile">Профиль</a>
     </nav>
 </div>
 
+<!-- ОСНОВНАЯ ОБЛАСТЬ -->
 <div class="main">
-    <div class="result-content">
 
-        <h1>Результат теста</h1>
+    <main class="result-content">
+
+        <div class="result-header">
+            <span class="result-subtitle">РЕЗУЛЬТАТ ОБУЧЕНИЯ</span>
+            <h1>Результат теста</h1>
+            <p>Посмотрите, насколько хорошо вы усвоили материал урока.</p>
+        </div>
 
         <div class="result-card">
+
+            <div class="result-icon">
+                <span>✓</span>
+            </div>
 
             <h2>{{ test.title }}</h2>
 
             <div class="result-score">
-                {{ score }} из {{ total_questions }}
+                {{ score }} <span>/ {{ total_questions }}</span>
             </div>
 
-            <p style="color: #aaa;">
-                Правильных ответов: {{ score }}.
-                Всего вопросов: {{ total_questions }}.
-            </p>
+            <div class="result-info">
+                <div class="result-info-item">
+                    <span>Правильных ответов</span>
+                    <strong>{{ score }}</strong>
+                </div>
+
+                <div class="result-info-item">
+                    <span>Всего вопросов</span>
+                    <strong>{{ total_questions }}</strong>
+                </div>
+            </div>
+
+            {% if total_questions > 0 %}
+    {% set percentage = (score * 100 / total_questions)|int %}
+
+    <div class="result-progress">
+        <div
+            class="result-progress-fill"
+            
+        ></div>
+    </div>
+
+    <p class="result-percentage">
+        Результат: {{ percentage }}%
+    </p>
+{% endif %}
 
             <a
                 href="/lessons/page/{{ test.lesson_id }}"
@@ -79,7 +85,8 @@
 
         </div>
 
-    </div>
+    </main>
+
 </div>
 
 </body>

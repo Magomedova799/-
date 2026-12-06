@@ -65,14 +65,23 @@
    ВИДЕО
 ===================================== */
 
+.lesson-video-container {
+    width: 100%;
+    margin-top: 25px;
+}
+
 .lesson-video {
     display: block;
     width: 100%;
+    aspect-ratio: 16 / 9;
     max-height: 480px;
-    margin-top: 25px;
     background: #050505;
     border: 1px solid #303030;
     border-radius: 12px;
+}
+
+iframe.lesson-video {
+    height: auto;
 }
 
 /* =====================================

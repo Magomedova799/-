@@ -1,39 +1,74 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Редактирование статьи — DevSpace</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/edit_forms.css">
 </head>
 <body>
-    <main>
-        <h1>Редактирование статьи</h1>
 
-        <form action="/articles/{{ article.id }}/edit" method="post">
-            <label>Название статьи</label>
-            <input
-                type="text"
-                name="title"
-                value="{{ article.title }}"
-                required
+<div class="sidebar">
+    <h2>DevSpace</h2>
+
+    <nav class="navigation">
+        <a href="/">Главная</a>
+        <a href="/#courses">Курсы</a>
+        <a href="/#projects">Проекты</a>
+        <a href="/#articles">Статьи</a>
+        <a href="/profile">Профиль</a>
+    </nav>
+</div>
+
+<div class="main">
+    <main class="edit-page">
+        <div class="edit-card">
+
+            <h1 class="edit-title">Редактирование статьи</h1>
+
+            <form
+                action="/articles/{{ article.id }}/edit"
+                method="post"
+                class="edit-form"
             >
+                <label for="title">Название статьи</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ article.title }}"
+                    required
+                >
 
-            <label>Содержание</label>
-            <textarea name="content" required>{{ article.content }}</textarea>
+                <label for="content">Содержание</label>
+                <textarea
+                    id="content"
+                    name="content"
+                    required
+                >{{ article.content }}</textarea>
 
-            <label>ID категории</label>
-            <input
-                type="number"
-                name="category_id"
-                value="{{ article.category_id or '' }}"
-            >
+                <label for="category_id">ID категории</label>
+                <input
+                    type="number"
+                    id="category_id"
+                    name="category_id"
+                    value="{{ article.category_id or '' }}"
+                >
 
-            <button type="submit">Сохранить изменения</button>
-        </form>
+                <button type="submit">Сохранить изменения</button>
+            </form>
 
-        <a href="/articles/article/{{ article.id }}">Назад</a>
+            <a href="/articles/article/{{ article.id }}" class="edit-back">
+                ← Назад к статье
+            </a>
+
+        </div>
     </main>
+</div>
+
 </body>
 </html>
-```
