@@ -1,59 +1,137 @@
-from fastapi import APIRouter, Depends, HTTPException,Request
-from sqlalchemy.orm import Session
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    Request,
+    Form,
+    HTTPException
+)
+from fastapi.responses import RedirectResponse
+from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session, joinedload
 
 from app.dependencies import get_db, get_current_user
+
 from app.models.article import Article
+from app.models.category import Category
 from app.models.user import User
-from app.schemas.article import ArticleCreate, ArticleRead
-from fastapi.templating import Jinja2Templates
-from sqlalchemy.orm import Session
-from fastapi import Form
-from fastapi.responses import RedirectResponse
-from app.dependencies import get_optional_user
+from app.dependencies import get_db, get_current_user, get_optional_user
+
 from app.models.like import Like
 from app.models.comment import Comment
-from app.models.category import Category
-
 
 router = APIRouter(
     prefix="/articles",
-    tags=["Статьи"]
+    tags=["Articles"]
 )
 
 templates = Jinja2Templates(directory="templates")
 
 
+# =====================================
+# СОЗДАНИЕ СТАТЬИ — СТРАНИЦА
+# =====================================
+
 @router.get("/create-page")
-def article_create_page(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="article_create.html",
-        context={}
-    )
-
-
-
-@router.get("/create-form")
-def create_article_page(
+def article_create_page(
     request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    categories = db.query(Category).order_by(Category.name).all()
+    categories = (
+        db.query(Category)
+        .order_by(Category.name)
+        .all()
+    )
 
     return templates.TemplateResponse(
-        "create_article.html",
-        {
-            "request": request,
+        request=request,
+        name="article_create.html",
+        context={
             "user": current_user,
             "categories": categories
         }
     )
+# =====================================
+# СОЗДАНИЕ СТАТЬИ
+# =====================================
+
+@router.post("/create")
+@router.post("/create-form")
+def create_article(
+    title: str = Form(...),
+    content: str = Form(...),
+    category_id: str = Form(""),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    title = title.strip()
+    content = content.strip()
+
+    if len(title) < 3:
+        raise HTTPException(
+            status_code=400,
+            detail="Название должно содержать минимум 3 символа"
+        )
+
+    if len(content) < 10:
+        raise HTTPException(
+            status_code=400,
+            detail="Текст статьи должен содержать минимум 10 символов"
+        )
+
+    category_id_value = None
+
+    if category_id.strip():
+        try:
+            category_id_value = int(category_id)
+        except ValueError:
+            raise HTTPException(
+                status_code=400,
+                detail="Некорректная категория"
+            )
+
+        category = db.query(Category).filter(
+            Category.id == category_id_value
+        ).first()
+
+        if category is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Категория не найдена"
+            )
+
+    article = Article(
+        title=title,
+        content=content,
+        category_id=category_id_value,
+        user_id=current_user.id
+    )
+
+    try:
+        db.add(article)
+        db.commit()
+        db.refresh(article)
+
+    except Exception as e:
+        db.rollback()
+        print("Ошибка создания статьи:", str(e))
+
+        raise HTTPException(
+            status_code=500,
+            detail="Не удалось сохранить статью"
+        )
+
+    return RedirectResponse(
+        url=f"/articles/article/{article.id}",
+        status_code=303
+    )
 
 
-@router.get("/all", response_model=list[ArticleRead])
-def get_articles(db: Session = Depends(get_db)):
-    return db.query(Article).order_by(Article.id.desc()).all()
+# =====================================
+# ПРОСМОТР СТАТЬИ
+# =====================================
+
 
 
 @router.get("/article/{article_id}")
@@ -67,7 +145,7 @@ def article_page(
         Article.id == article_id
     ).first()
 
-    if not article:
+    if article is None:
         raise HTTPException(
             status_code=404,
             detail="Статья не найдена"
@@ -109,153 +187,4 @@ def article_page(
             "is_liked": is_liked,
             "comments": comments
         }
-    )
-
-@router.post("/article/{article_id}/like")
-def toggle_article_like(
-    article_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    article = db.query(Article).filter(
-        Article.id == article_id
-    ).first()
-
-    if article is None:
-        raise HTTPException(404, "Статья не найдена")
-
-    like = db.query(Like).filter(
-        Like.article_id == article_id,
-        Like.user_id == current_user.id
-    ).first()
-
-    if like:
-        db.delete(like)
-    else:
-        db.add(Like(
-            user_id=current_user.id,
-            article_id=article_id
-        ))
-
-    db.commit()
-
-    return RedirectResponse(
-        url=f"/articles/article/{article_id}",
-        status_code=303
-    )
-
-
-@router.post("/article/{article_id}/comment")
-def add_article_comment(
-    article_id: int,
-    content: str = Form(...),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    article = db.query(Article).filter(
-        Article.id == article_id
-    ).first()
-
-    if article is None:
-        raise HTTPException(404, "Статья не найдена")
-
-    content = content.strip()
-
-    if not content or len(content) > 2000:
-        raise HTTPException(
-            status_code=400,
-            detail="Комментарий должен содержать от 1 до 2000 символов"
-        )
-
-    comment = Comment(
-        user_id=current_user.id,
-        article_id=article_id,
-        content=content
-    )
-
-    db.add(comment)
-    db.commit()
-
-    return RedirectResponse(
-        url=f"/articles/article/{article_id}",
-        status_code=303
-    )
-
-
-@router.get("/{article_id}/edit")
-def article_edit_page(
-    article_id: int,
-    request: Request,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    article = db.query(Article).filter(
-        Article.id == article_id,
-        Article.user_id == current_user.id
-    ).first()
-
-    if article is None:
-        raise HTTPException(404, "Статья не найдена")
-
-    return templates.TemplateResponse(
-        request=request,
-        name="article_edit.html",
-        context={
-            "article": article
-        }
-    )
-
-
-@router.post("/{article_id}/edit")
-def update_article_form(
-    article_id: int,
-    title: str = Form(...),
-    content: str = Form(...),
-    category_id: int | None = Form(None),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    article = db.query(Article).filter(
-        Article.id == article_id,
-        Article.user_id == current_user.id
-    ).first()
-
-    if article is None:
-        raise HTTPException(404, "Статья не найдена")
-
-    article.title = title
-    article.content = content
-    article.category_id = category_id
-
-    db.commit()
-
-    return RedirectResponse(
-        url=f"/articles/article/{article_id}",
-        status_code=303
-    )
-
-@router.post("/{article_id}/delete")
-@router.delete("/{article_id}/delete")
-def delete_article(
-    article_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    article = db.query(Article).filter(
-        Article.id == article_id,
-        Article.user_id == current_user.id
-    ).first()
-
-    if article is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Статья не найдена"
-        )
-
-    db.delete(article)
-    db.commit()
-
-    return RedirectResponse(
-        url="/",
-        status_code=303
     )
